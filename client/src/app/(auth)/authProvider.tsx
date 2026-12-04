@@ -11,9 +11,9 @@ import {
     View,
 } from '@aws-amplify/ui-react';
 import '@aws-amplify/ui-react/styles.css';
-import { useRouter } from 'next/navigation';
-import { usePathname } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 
+// https://docs.amplify.aws/gen1/javascript/tools/libraries/configure-categories/
 Amplify.configure({
     Auth: {
         Cognito: {
@@ -47,7 +47,7 @@ const components = {
             return (
                 <View className='text-center mt-4'>
                     <p className='text-muted-foreground'>
-                        Don&apos;t have an account?
+                        Don&apos;t have an account?{' '}
                         <button
                             onClick={toSignUp}
                             className='text-primary hover:underline bg-transparent border-none p-0'
@@ -62,6 +62,7 @@ const components = {
     SignUp: {
         FormFields() {
             const { validationErrors } = useAuthenticator();
+
             return (
                 <>
                     <Authenticator.SignUp.FormFields />
@@ -78,17 +79,18 @@ const components = {
                 </>
             );
         },
+
         Footer() {
             const { toSignIn } = useAuthenticator();
             return (
                 <View className='text-center mt-4'>
                     <p className='text-muted-foreground'>
-                        Already have an account?
+                        Already have an account?{' '}
                         <button
                             onClick={toSignIn}
                             className='text-primary hover:underline bg-transparent border-none p-0'
                         >
-                            Sign in here
+                            Sign in
                         </button>
                     </p>
                 </View>
@@ -132,7 +134,7 @@ const formFields = {
         confirm_password: {
             order: 4,
             placeholder: 'Confirm your password',
-            label: 'Confirm password',
+            label: 'Confirm Password',
             isRequired: true,
         },
     },
@@ -150,7 +152,7 @@ const Auth = ({ children }: { children: React.ReactNode }) => {
     // Redirect authenticated users away from auth pages
     useEffect(() => {
         if (user && isAuthPage) {
-            router.push('/');
+            router.push('/landing');
         }
     }, [user, isAuthPage, router]);
 
@@ -158,6 +160,7 @@ const Auth = ({ children }: { children: React.ReactNode }) => {
     if (!isAuthPage && !isDashboardPage) {
         return <>{children}</>;
     }
+
     return (
         <div className='h-full'>
             <Authenticator

@@ -8,6 +8,7 @@ import React, { useEffect, useState } from 'react';
 
 const Layout = ({ children }: { children: React.ReactNode }) => {
     const { data: authUser, isLoading: authLoading } = useGetAuthUserQuery();
+
     const router = useRouter();
     const pathname = usePathname();
     const [isLoading, setIsLoading] = useState(true);
@@ -23,10 +24,12 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
             } else {
                 setIsLoading(false);
             }
+        } else {
+            setIsLoading(false);
         }
     }, [authUser, router, pathname]);
 
-    if (authLoading || isLoading) return <>Loading...</>;
+    if (authUser && (authLoading || isLoading)) return <>Loading...</>;
     return (
         <div className='h-full w-full'>
             <Navbar />

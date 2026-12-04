@@ -8,6 +8,7 @@ import React from 'react';
 
 const ManagerSettings = () => {
     const { data: authUser, isLoading } = useGetAuthUserQuery();
+    console.log('authUser - ', authUser);
     const [updateManager] = useUpdateManagerSettingsMutation();
     if (isLoading) return <>Loading..</>;
     const initialData = {

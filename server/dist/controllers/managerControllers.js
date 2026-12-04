@@ -1,7 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.updateManager = exports.createManager = exports.getManager = void 0;
+exports.getManagerProperties = exports.updateManager = exports.createManager = exports.getManager = void 0;
 const client_1 = require("@prisma/client");
+const wkt_1 = require("@terraformer/wkt");
 const prisma = new client_1.PrismaClient();
 const getManager = async (req, res) => {
     try {
@@ -69,4 +70,43 @@ const updateManager = async (req, res) => {
     }
 };
 exports.updateManager = updateManager;
+const getManagerProperties = async (req, res) => {
+    try {
+        const { cognitoId } = req.params;
+        if (typeof cognitoId !== 'string') {
+            res.status(400).json({ error: 'Invalid ID parameter' });
+        }
+        else {
+            const properties = await prisma.property.findMany({
+                where: { managerCognitoId: cognitoId },
+                include: {
+                    location: true,
+                },
+            });
+            const propertiesWithFormattedLocation = await Promise.all(properties.map(async (property) => {
+                const coordinates = await prisma.$queryRaw `SELECT ST_asText(coordinates) as coordinates from "Location" WHERE id = ${property.location.id}`;
+                const geoJSON = (0, wkt_1.wktToGeoJSON)(coordinates[0]?.coordinates || '');
+                const longitude = geoJSON.coordinates[0];
+                const latitude = geoJSON.coordinates[1];
+                return {
+                    ...property,
+                    location: {
+                        ...property.location,
+                        coordinates: {
+                            longitude,
+                            latitude,
+                        },
+                    },
+                };
+            }));
+            res.json(propertiesWithFormattedLocation);
+        }
+    }
+    catch (error) {
+        res.status(500).json({
+            message: `Error retireving manager properties: ${error.message}`,
+        });
+    }
+};
+exports.getManagerProperties = getManagerProperties;
 //# sourceMappingURL=managerControllers.js.map
