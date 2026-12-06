@@ -22,12 +22,13 @@ export const api = createApi({
             queryFn: async (_, _queryApi, _extraoptions, fetchWithBQ) => {
                 try {
                     const session = await fetchAuthSession();
+                    console.log('session - ', session);
                     const { idToken } = session.tokens ?? {};
                     const user = await getCurrentUser();
                     const userRole = idToken?.payload['custom:role'] as string;
 
                     const endpoint =
-                        userRole == 'manager'
+                        userRole === 'manager'
                             ? `/managers/${user.userId}`
                             : `/tenants${user.userId}`;
 
@@ -36,7 +37,8 @@ export const api = createApi({
                     // if user doesn't exist, create new user
                     if (
                         userDetailsResponse.error &&
-                        userDetailsResponse.error.status === 404
+                        (userDetailsResponse.error.status === 404 ||
+                            userDetailsResponse.error.status === 500)
                     ) {
                         userDetailsResponse = await createNewUserInDatabase(
                             user,
