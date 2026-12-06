@@ -150,7 +150,7 @@ const Auth = ({ children }: { children: React.ReactNode }) => {
     // Redirect authenticated users away from auth pages
     useEffect(() => {
         if (user && isAuthPage) {
-            router.push('/');
+            router.push('/landing');
         }
     }, [user, isAuthPage, router]);
 

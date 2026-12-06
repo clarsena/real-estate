@@ -12,6 +12,7 @@ export const api = createApi({
             if (idToken) {
                 headers.set('Authorization', `Bearer ${idToken}`);
             }
+            return headers;
         },
     }),
     reducerPath: 'api',
