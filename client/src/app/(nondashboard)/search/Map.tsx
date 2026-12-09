@@ -39,7 +39,7 @@ const Map = () => {
         const resizeMap = () => setTimeout(() => map.resize(), 700);
         resizeMap();
         return () => map.remove();
-    });
+    }, [isLoading, isError, properties, filters.coordinates]);
 
     if (isLoading) return <>Loading...</>;
     if (isError || !properties) return <div>Failed to fetch properties...</div>;
