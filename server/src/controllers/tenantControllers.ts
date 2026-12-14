@@ -7,17 +7,21 @@ const prisma = new PrismaClient();
 export const getTenant = async (req: Request, res: Response): Promise<void> => {
     try {
         const { cognitoId } = req.params;
-        const tenant = await prisma.tenant.findUnique({
-            where: { cognitoId: undefined },
-            include: {
-                favorites: true,
-            },
-        });
-
-        if (tenant) {
-            res.json(tenant);
+        if (typeof cognitoId !== 'string') {
+            res.status(400).json({ error: 'Invalid ID parameter' });
         } else {
-            res.status(404).json({ message: 'Tenant not found.' });
+            const tenant = await prisma.tenant.findUnique({
+                where: { cognitoId },
+                include: {
+                    favorites: true,
+                },
+            });
+
+            if (tenant) {
+                res.json(tenant);
+            } else {
+                res.status(404).json({ message: 'Tenant not found.' });
+            }
         }
     } catch (error: any) {
         res.status(500).json({
@@ -31,6 +35,7 @@ export const createTenant = async (
     res: Response,
 ): Promise<void> => {
     try {
+        console.log('createTenant body - ', req.body);
         const { cognitoId, name, email, phoneNumber } = req.body;
         const tenant = await prisma.tenant.create({
             data: {
