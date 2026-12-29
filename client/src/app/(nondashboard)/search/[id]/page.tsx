@@ -1,5 +1,5 @@
 'use client';
-import { useGetAuthUserQuery } from '@/state/api';
+import { useGetAuthUserQuery } from '../../../../state/api';
 import { useParams } from 'next/navigation';
 import React, { useState } from 'react';
 import ImagePreviews from './ImagePreviews';

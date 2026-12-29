@@ -3,24 +3,24 @@ import {
 	setFilters,
 	setViewMode,
 	toggleFiltersFullOpen,
-} from '@/state';
-import { useAppSelector } from '@/state/redux';
+} from '../../../state';
+import { useAppSelector } from '../../../state/redux';
 import { usePathname, useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { debounce } from 'lodash';
-import { cleanParams, formatPriceValue } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
+import { cleanParams, formatPriceValue } from '../../../lib/utils';
+import { Button } from '../../../components/ui/button';
 import { Filter, Grid, List, Search } from 'lucide-react';
-import { Input } from '@/components/ui/input';
+import { Input } from '../../../components/ui/input';
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from '@/components/ui/select';
-import { PropertyTypeIcons } from '@/lib/constants';
+} from '../../../components/ui/select';
+import { PropertyTypeIcons } from '../../../lib/constants';
 
 const FiltersBar = () => {
 	const dispatch = useDispatch();

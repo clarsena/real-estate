@@ -1,18 +1,18 @@
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Button } from '../../../components/ui/button';
+import { Input } from '../../../components/ui/input';
+import { Label } from '../../../components/ui/label';
 import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
-} from '@/components/ui/select';
-import { Slider } from '@/components/ui/slider';
-import { AmenityIcons, PropertyTypeIcons } from '@/lib/constants';
-import { cleanParams, formatEnumString } from '@/lib/utils';
-import { FiltersState, initialState, setFilters } from '@/state';
-import { useAppSelector } from '@/state/redux';
+} from '../../../components/ui/select';
+import { Slider } from '../../../components/ui/slider';
+import { AmenityIcons, PropertyTypeIcons } from '../../../lib/constants';
+import { cleanParams, formatEnumString } from '../../../lib/utils';
+import { FiltersState, initialState, setFilters } from '../../../state';
+import { useAppSelector } from '../../../state/redux';
 import { debounce } from 'lodash';
 import { Search } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';

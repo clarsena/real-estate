@@ -1,9 +1,12 @@
 'use client';
 
-import ApplicationCard from '@/components/ApplicationCard';
-import Header from '@/components/Header';
-import Loading from '@/components/Loading';
-import { useGetApplicationsQuery, useGetAuthUserQuery } from '@/state/api';
+import ApplicationCard from '../../../../components/ApplicationCard';
+import Header from '../../../../components/Header';
+import Loading from '../../../../components/Loading';
+import {
+	useGetApplicationsQuery,
+	useGetAuthUserQuery,
+} from '../../../../state/api';
 import { CircleCheckBig, Clock, Download, XCircle } from 'lucide-react';
 import React, { useState } from 'react';
 
