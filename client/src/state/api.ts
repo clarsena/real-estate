@@ -1,4 +1,4 @@
-import { cleanParams, createNewUserInDatabase } from '../lib/utils';
+import { cleanParams, createNewUserInDatabase, withToast } from '../lib/utils';
 import {
 	Application,
 	Lease,
@@ -89,6 +89,12 @@ export const api = createApi({
 				body: updatedManager,
 			}),
 			invalidatesTags: (result) => [{ type: 'Managers', id: result?.id }],
+			async onQueryStarted(_, { queryFulfilled }) {
+				await withToast(queryFulfilled, {
+					success: 'Settings updated successfully.',
+					error: 'Failed to update settings.',
+				});
+			},
 		}),
 
 		// property related endpoints
@@ -125,6 +131,11 @@ export const api = createApi({
 							{ type: 'Properties', id: 'LIST' },
 						]
 					: [{ type: 'Properties', id: 'LIST' }],
+			async onQueryStarted(_, { queryFulfilled }) {
+				await withToast(queryFulfilled, {
+					error: 'Failed to fetch properties.',
+				});
+			},
 		}),
 
 		getProperty: build.query<Property, number>({
@@ -135,6 +146,11 @@ export const api = createApi({
 					id,
 				},
 			],
+			async onQueryStarted(_, { queryFulfilled }) {
+				await withToast(queryFulfilled, {
+					error: 'Failed to load property details.',
+				});
+			},
 		}),
 
 		// tenant related endpoints
@@ -146,6 +162,11 @@ export const api = createApi({
 					id: result?.id,
 				},
 			],
+			async onQueryStarted(_, { queryFulfilled }) {
+				await withToast(queryFulfilled, {
+					error: 'Failed to load tenant.',
+				});
+			},
 		}),
 
 		getCurrentResidences: build.query<Property[], string>({
@@ -160,6 +181,11 @@ export const api = createApi({
 							{ type: 'Properties', id: 'LIST' },
 						]
 					: [{ type: 'Properties', id: 'LIST' }],
+			async onQueryStarted(_, { queryFulfilled }) {
+				await withToast(queryFulfilled, {
+					error: 'Failed to fetch current residences.',
+				});
+			},
 		}),
 		updateTenantSettings: build.mutation<
 			Tenant,
@@ -171,6 +197,12 @@ export const api = createApi({
 				body: updatedTenant,
 			}),
 			invalidatesTags: (result) => [{ type: 'Tenants', id: result?.id }],
+			async onQueryStarted(_, { queryFulfilled }) {
+				await withToast(queryFulfilled, {
+					success: 'Settings updated successfully.',
+					error: 'Failed to updates settings.',
+				});
+			},
 		}),
 		addFavoriteProperty: build.mutation<
 			Tenant,
@@ -184,6 +216,12 @@ export const api = createApi({
 				{ type: 'Tenants', id: result?.id },
 				{ type: 'Properties', id: 'LIST' },
 			],
+			async onQueryStarted(_, { queryFulfilled }) {
+				await withToast(queryFulfilled, {
+					success: 'Added to favourites.',
+					error: 'Failed to add to favourites.',
+				});
+			},
 		}),
 
 		removeFavoriteProperty: build.mutation<
@@ -198,6 +236,12 @@ export const api = createApi({
 				{ type: 'Tenants', id: result?.id },
 				{ type: 'Properties', id: 'LIST' },
 			],
+			async onQueryStarted(_, { queryFulfilled }) {
+				await withToast(queryFulfilled, {
+					success: 'Removed from favourites.',
+					error: 'Failed to remove from favourites.',
+				});
+			},
 		}),
 
 		// manager related endpoints
@@ -214,6 +258,11 @@ export const api = createApi({
 							{ type: 'Properties', id: 'LIST' },
 						]
 					: [{ type: 'Properties', id: 'LIST' }],
+			async onQueryStarted(_, { queryFulfilled }) {
+				await withToast(queryFulfilled, {
+					error: 'Failed to load manager profile.',
+				});
+			},
 		}),
 
 		createProperty: build.mutation<Property, FormData>({
@@ -226,22 +275,43 @@ export const api = createApi({
 				{ type: 'Properties', id: 'LIST' },
 				{ type: 'Managers', id: result?.manager?.id },
 			],
+			async onQueryStarted(_, { queryFulfilled }) {
+				await withToast(queryFulfilled, {
+					success: 'Property created successfully.',
+					error: 'Failed to create property.',
+				});
+			},
 		}),
 
 		// lease related endpoints
 		getLeases: build.query<Lease[], number>({
 			query: () => `leases`,
 			providesTags: ['Leases'],
+			async onQueryStarted(_, { queryFulfilled }) {
+				await withToast(queryFulfilled, {
+					error: 'Failed to fetch leases.',
+				});
+			},
 		}),
 
 		getPropertyLeases: build.query<Lease[], number>({
 			query: (propertyId) => `properties/${propertyId}/leases`,
 			providesTags: ['Leases'],
+			async onQueryStarted(_, { queryFulfilled }) {
+				await withToast(queryFulfilled, {
+					error: 'Failed to fetch property leases.',
+				});
+			},
 		}),
 
 		getPayments: build.query<Payment[], number>({
 			query: (leaseId) => `leases/${leaseId}/payments`,
 			providesTags: ['Payments'],
+			async onQueryStarted(_, { queryFulfilled }) {
+				await withToast(queryFulfilled, {
+					error: 'Failed to fetch payment info.',
+				});
+			},
 		}),
 
 		// Application related endpoints
@@ -261,6 +331,11 @@ export const api = createApi({
 				return `applications?${queryParams.toString()}`;
 			},
 			providesTags: ['Applications'],
+			async onQueryStarted(_, { queryFulfilled }) {
+				await withToast(queryFulfilled, {
+					error: 'Failed to fetch application.',
+				});
+			},
 		}),
 
 		updateApplicationStatus: build.mutation<
@@ -273,6 +348,12 @@ export const api = createApi({
 				body: { status },
 			}),
 			invalidatesTags: ['Applications', 'Leases'],
+			async onQueryStarted(_, { queryFulfilled }) {
+				await withToast(queryFulfilled, {
+					success: 'Application status updated successfully.',
+					error: 'Failed to update application status.',
+				});
+			},
 		}),
 
 		createApplication: build.mutation<Application, Partial<Application>>({
@@ -282,6 +363,12 @@ export const api = createApi({
 				body: body,
 			}),
 			invalidatesTags: ['Applications'],
+			async onQueryStarted(_, { queryFulfilled }) {
+				await withToast(queryFulfilled, {
+					success: 'application created successfully.',
+					error: 'Failed to create application.',
+				});
+			},
 		}),
 	}),
 });

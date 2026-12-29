@@ -23,7 +23,7 @@ const Card = ({
 						fill
 						className='object-cover'
 						sizes='(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw'
-						onError={() => setImgSrc('/placeholder.jps')}
+						onError={() => setImgSrc('/placeholder.jpg')}
 					/>
 				</div>
 				<div className='absolute bottom-4 left-4 flex gap-2'>
