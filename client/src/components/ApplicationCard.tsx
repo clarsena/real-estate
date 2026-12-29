@@ -41,7 +41,7 @@ const ApplicationCard = ({
 								{application.property.name}
 							</h2>
 							<div className='flex items-center mb-2'>
-								<MapPin className='w-5 h-5mr-1' />
+								<MapPin className='w-5 h-5 mr-1' />
 								<span>{`${application.property.location.city}, ${application.property.location.country}`}</span>
 							</div>
 						</div>
@@ -53,10 +53,10 @@ const ApplicationCard = ({
 				</div>
 
 				{/* Divider - only visible on desktop / larger screens */}
-				<div className='hidden lb:block border-[0.5px] border-primary-200 h-48' />
+				<div className='hidden lg:block border-[0.5px] border-primary-200 h-48' />
 
 				{/* Status Section */}
-				<div className='flex flex-col justify-between w-full lb:basis-2/12 lb:h-48 py-2 gap-3 lg:gap-0'>
+				<div className='flex flex-col justify-between w-full lg:basis-2/12 lg:h-48 py-2 gap-3 lg:gap-0'>
 					<div>
 						<div className='flex justify-between items-center'>
 							<span className='text-gray-500'>Status:</span>
@@ -70,7 +70,7 @@ const ApplicationCard = ({
 					</div>
 					<div className='flex justify-between'>
 						<span className='text-gray-500'>Start Date:</span>
-						{new Date(application.lease?.stateDate).toLocaleDateString()}
+						{new Date(application.lease?.startDate).toLocaleDateString()}
 					</div>
 					<div className='flex justify-between'>
 						<span className='text-gray-500'>End Date:</span>
@@ -83,7 +83,7 @@ const ApplicationCard = ({
 				</div>
 
 				{/* Divider - only visible on desktop / larger screens */}
-				<div className='hidden lb:block border-[0.5px] border-primary-200 h-48' />
+				<div className='hidden lg:block border-[0.5px] border-primary-200 h-48' />
 
 				{/* Contact Person Section */}
 				<div className='flex flex-col justify-start gap-5 w-full lg:basis-3/12 lg:h-48 py-2'>
@@ -103,7 +103,7 @@ const ApplicationCard = ({
 								className='rounded-full mr-2 min-w-[40px] min-h-[40px]'
 							/>
 						</div>
-						<div className='flex flex=col gap-2'>
+						<div className='flex flex-col gap-2'>
 							<div className='font-semibold'>{contactPerson.name}</div>
 							<div className='text-sm flex items-center text-primary-600'>
 								<PhoneCall className='w-5 h-5 mr-2' />
