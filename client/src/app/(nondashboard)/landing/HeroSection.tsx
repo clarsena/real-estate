@@ -2,11 +2,11 @@
 import Image from 'next/image';
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { Input } from '../../../components/ui/input';
+import { Button } from '../../../components/ui/button';
 import { useDispatch } from 'react-redux';
 import { useRouter } from 'next/navigation';
-import { setFilters } from '@/state';
+import { setFilters } from '../../../state';
 
 const HeroSection = () => {
 	const dispatch = useDispatch();
