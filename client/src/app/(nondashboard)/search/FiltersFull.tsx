@@ -24,7 +24,10 @@ const FiltersFull = () => {
 	const router = useRouter();
 	const pathname = usePathname();
 	const filters = useAppSelector((state) => state.global.filters);
-	const [localFilters, setLocalFilters] = useState(initialState.filters);
+	const [localFilters, setLocalFilters] = useState({
+		...initialState.filters,
+		...filters,
+	});
 	const isFiltersFullOpen = useAppSelector(
 		(state) => state.global.isFiltersFullOpen,
 	);

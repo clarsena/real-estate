@@ -5,7 +5,7 @@ import Header from '@/components/Header';
 import { Form } from '@/components/ui/form';
 import { PropertyFormData, propertySchema } from '@/lib/schemas';
 import { useCreatePropertyMutation, useGetAuthUserQuery } from '@/state/api';
-import { PropertyTypeEnum, AmenityEnum, HighlightEnum } from '@/lib/constants';
+import { AmenityEnum, HighlightEnum, PropertyTypeEnum } from '@/lib/constants';
 import { zodResolver } from '@hookform/resolvers/zod';
 import React from 'react';
 import { useForm } from 'react-hook-form';
@@ -43,6 +43,7 @@ const NewProperty = () => {
 		if (!authUser?.cognitoInfo?.userId) {
 			throw new Error('No manager ID found');
 		}
+
 		const formData = new FormData();
 		Object.entries(data).forEach(([key, value]) => {
 			if (key === 'photoUrls') {
@@ -86,7 +87,9 @@ const NewProperty = () => {
 								/>
 							</div>
 						</div>
+
 						<hr className='my-6 border-gray-200' />
+
 						{/* Fees */}
 						<div className='space-y-6'>
 							<h2 className='text-lg font-semibold mb-4'>Fees</h2>
@@ -111,7 +114,7 @@ const NewProperty = () => {
 
 						<hr className='my-6 border-gray-200' />
 
-						{/* Property details */}
+						{/* Property Details */}
 						<div className='space-y-6'>
 							<h2 className='text-lg font-semibold mb-4'>Property Details</h2>
 							<div className='grid grid-cols-1 md:grid-cols-3 gap-4'>
@@ -155,6 +158,7 @@ const NewProperty = () => {
 								/>
 							</div>
 						</div>
+
 						<hr className='my-6 border-gray-200' />
 
 						{/* Amenities and Highlights */}
