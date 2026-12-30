@@ -1,15 +1,13 @@
 import { Request, Response } from 'express';
 import { Location, Prisma, PrismaClient } from '@prisma/client';
 import { wktToGeoJSON } from '@terraformer/wkt';
-import { S3Client } from '@aws-sdk/client-s3';
+import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { Upload } from '@aws-sdk/lib-storage';
 import axios from 'axios';
 
 const prisma = new PrismaClient();
 
-const s3Client = new S3Client({
-	region: process.env.AWS_REGION,
-});
+const s3Client = new S3Client({ region: 'us-east-2' });
 
 export const getProperties = async (
 	req: Request,
@@ -207,7 +205,7 @@ export const createProperty = async (
 		const photoUrls = await Promise.all(
 			files.map(async (file) => {
 				const uploadParams = {
-					Bucket: process.env.S3_BUCKET_NAME!,
+					Bucket: process.env.S3_BUCKET_NAME,
 					Key: `properties/${Date.now()}-${file.originalname}`,
 					Body: file.buffer,
 					ContentType: file.mimetype,
@@ -217,6 +215,10 @@ export const createProperty = async (
 					client: s3Client,
 					params: uploadParams,
 				}).done();
+				// const uploadResult = await s3Client.send(
+				// 	new PutObjectCommand(uploadParams),
+				// );
+				console.log('uploadResult - ', uploadResult);
 				return uploadResult.Location;
 			}),
 		);

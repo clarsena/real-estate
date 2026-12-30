@@ -7,11 +7,13 @@ const express_1 = __importDefault(require("express"));
 const propertyControllers_1 = require("../controllers/propertyControllers");
 const multer_1 = __importDefault(require("multer"));
 const authMiddleware_1 = require("../middleware/authMiddleware");
+const leaseControllers_1 = require("../controllers/leaseControllers");
 const storage = multer_1.default.memoryStorage();
 const upload = (0, multer_1.default)({ storage: storage });
 const router = express_1.default.Router();
 router.get('/', propertyControllers_1.getProperties);
 router.get('/:id', propertyControllers_1.getProperty);
+router.get('/:id/leases', leaseControllers_1.getPropertyLeases);
 router.post('/', (0, authMiddleware_1.authMiddleware)(['manager']), upload.array('photos'), propertyControllers_1.createProperty);
 exports.default = router;
 //# sourceMappingURL=propertyRoutes.js.map

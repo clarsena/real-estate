@@ -32,7 +32,7 @@ app.get('/', (req, res) => {
 });
 app.use('/applications', applicationRoutes_1.default);
 app.use('/properties', propertyRoutes_1.default);
-app.use('/leases', (0, authMiddleware_1.authMiddleware)(['manager', 'tenant']), leaseRoutes_1.default);
+app.use('/leases', leaseRoutes_1.default);
 app.use('/tenants', (0, authMiddleware_1.authMiddleware)(['tenant']), tenantRoutes_1.default);
 app.use('/managers', (0, authMiddleware_1.authMiddleware)(['manager']), managerRoutes_1.default);
 // SERVER
