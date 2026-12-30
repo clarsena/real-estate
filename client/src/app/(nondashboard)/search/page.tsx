@@ -11,7 +11,7 @@ import Map from './Map';
 import Listings from './Listings';
 
 const SearchPage = () => {
-	// const searchParams = useSearchParams();
+	const searchParams = useSearchParams();
 	const dispatch = useAppDispatch();
 	const isFiltersFullOpen = useAppSelector(
 		(state) => state.global.isFiltersFullOpen,

@@ -9,7 +9,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { debounce } from 'lodash';
-import { cleanParams, formatPriceValue } from '../../../lib/utils';
+import { cleanParams, formatPriceValue, cn } from '../../../lib/utils';
 import { Button } from '../../../components/ui/button';
 import { Filter, Grid, List, Search } from 'lucide-react';
 import { Input } from '../../../components/ui/input';
@@ -36,6 +36,7 @@ const FiltersBar = () => {
 	const updateURL = debounce((newFilters: FiltersState) => {
 		const cleanFilters = cleanParams(newFilters);
 		const updatedSearchParams = new URLSearchParams();
+
 		Object.entries(cleanFilters).forEach(([key, value]) => {
 			updatedSearchParams.set(
 				key,
@@ -45,10 +46,6 @@ const FiltersBar = () => {
 
 		router.push(`${pathname}?${updatedSearchParams.toString()}`);
 	});
-
-	useEffect(() => {
-		setSearchInput(filters.location);
-	}, [filters.location]);
 
 	const handleFilterChange = (
 		key: string,
@@ -78,7 +75,11 @@ const FiltersBar = () => {
 	const handleLocationSearch = async () => {
 		try {
 			const response = await fetch(
-				`https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(searchInput)}.json?access_token=${process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN}&fuzzyMatch=true`,
+				`https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(
+					searchInput,
+				)}.json?access_token=${
+					process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN
+				}&fuzzyMatch=true`,
 			);
 			const data = await response.json();
 			if (data.features && data.features.length > 0) {
@@ -91,7 +92,7 @@ const FiltersBar = () => {
 				);
 			}
 		} catch (err) {
-			console.error(`Error searching location:`, err);
+			console.error('Error search location:', err);
 		}
 	};
 
@@ -99,10 +100,13 @@ const FiltersBar = () => {
 		<div className='flex justify-between items-center w-full py-5'>
 			{/* Filters */}
 			<div className='flex justify-between items-center gap-4 p-2'>
-				{/* All filters button*/}
+				{/* All Filters */}
 				<Button
 					variant='outline'
-					className={`gap-2 rounded-xl border-primary-400 hover:bg-primary-500 hover:text-primary-100 ${isFiltersFullOpen ? 'bg-primary-700 text-primary-100' : ''}`}
+					className={cn(
+						'gap-2 rounded-xl border-primary-400 hover:bg-primary-500 hover:text-primary-100',
+						isFiltersFullOpen && 'bg-primary-700 text-primary-100',
+					)}
 					onClick={() => dispatch(toggleFiltersFullOpen())}
 				>
 					<Filter className='w-4 h-4' />
@@ -112,14 +116,15 @@ const FiltersBar = () => {
 				{/* Search Location */}
 				<div className='flex items-center'>
 					<Input
-						placeholder='Search Location'
+						placeholder='Search location'
 						value={searchInput}
 						onChange={(e) => setSearchInput(e.target.value)}
 						className='w-40 rounded-l-xl rounded-r-none border-primary-400 border-r-0'
 					/>
 					<Button
 						onClick={handleLocationSearch}
-						className='rounded-r-xl rounded-l-none border-l-none border-primary-400 shadow-none border hover:bg-primary-700 hover:text-primary-50 '
+						className={`rounded-r-xl rounded-l-none border-l-none border-primary-400 shadow-none 
+              border hover:bg-primary-700 hover:text-primary-50`}
 					>
 						<Search className='w-4 h-4' />
 					</Button>
@@ -127,7 +132,7 @@ const FiltersBar = () => {
 
 				{/* Price Range */}
 				<div className='flex gap-1'>
-					{/* Minimum price selector */}
+					{/* Minimum Price Selector */}
 					<Select
 						value={filters.priceRange[0]?.toString() || 'any'}
 						onValueChange={(value) =>
@@ -149,7 +154,7 @@ const FiltersBar = () => {
 						</SelectContent>
 					</Select>
 
-					{/* Maximum price selector */}
+					{/* Maximum Price Selector */}
 					<Select
 						value={filters.priceRange[1]?.toString() || 'any'}
 						onValueChange={(value) =>
@@ -172,12 +177,12 @@ const FiltersBar = () => {
 					</Select>
 				</div>
 
-				{/* Beds and Bath */}
+				{/* Beds and Baths */}
 				<div className='flex gap-1'>
 					{/* Beds */}
 					<Select
 						value={filters.beds}
-						onValueChange={(value) => handleFilterChange('beds', value, true)}
+						onValueChange={(value) => handleFilterChange('beds', value, null)}
 					>
 						<SelectTrigger className='w-26 rounded-xl border-primary-400'>
 							<SelectValue placeholder='Beds' />
@@ -185,10 +190,8 @@ const FiltersBar = () => {
 						<SelectContent className='bg-white'>
 							<SelectItem value='any'>Any Beds</SelectItem>
 							<SelectItem value='1'>1+ bed</SelectItem>
-							<SelectItem value='2'>2+ bed</SelectItem>
-
+							<SelectItem value='2'>2+ beds</SelectItem>
 							<SelectItem value='3'>3+ beds</SelectItem>
-
 							<SelectItem value='4'>4+ beds</SelectItem>
 						</SelectContent>
 					</Select>
@@ -196,7 +199,7 @@ const FiltersBar = () => {
 					{/* Baths */}
 					<Select
 						value={filters.baths}
-						onValueChange={(value) => handleFilterChange('baths', value, true)}
+						onValueChange={(value) => handleFilterChange('baths', value, null)}
 					>
 						<SelectTrigger className='w-26 rounded-xl border-primary-400'>
 							<SelectValue placeholder='Baths' />
@@ -210,7 +213,7 @@ const FiltersBar = () => {
 					</Select>
 				</div>
 
-				{/* Property type */}
+				{/* Property Type */}
 				<Select
 					value={filters.propertyType || 'any'}
 					onValueChange={(value) =>
@@ -239,14 +242,20 @@ const FiltersBar = () => {
 				<div className='flex border rounded-xl'>
 					<Button
 						variant='ghost'
-						className={`px-3 py-1 rounded-none rounded-l-xl hover:bg-primary-600 hover:text-primary-50 ${viewMode === 'list' ? 'bg-primary-700 text-primary-50' : ''}`}
+						className={cn(
+							'px-3 py-1 rounded-none rounded-l-xl hover:bg-primary-600 hover:text-primary-50',
+							viewMode === 'list' ? 'bg-primary-700 text-primary-50' : '',
+						)}
 						onClick={() => dispatch(setViewMode('list'))}
 					>
 						<List className='w-5 h-5' />
 					</Button>
 					<Button
 						variant='ghost'
-						className={`px-3 py-1 rounded-none rounded-r-xl hover:bg-primary-600 hover:text-primary-50 ${viewMode === 'grid' ? 'bg-primary-700 text-primary-50' : ''}`}
+						className={cn(
+							'px-3 py-1 rounded-none rounded-r-xl hover:bg-primary-600 hover:text-primary-50',
+							viewMode === 'grid' ? 'bg-primary-700 text-primary-50' : '',
+						)}
 						onClick={() => dispatch(setViewMode('grid'))}
 					>
 						<Grid className='w-5 h-5' />
