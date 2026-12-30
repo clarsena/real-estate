@@ -7,6 +7,7 @@ import { Button } from '../../../components/ui/button';
 import { useDispatch } from 'react-redux';
 import { useRouter } from 'next/navigation';
 import { setFilters } from '../../../state';
+import { useAppSelector } from '@/state/redux';
 
 const HeroSection = () => {
 	const dispatch = useDispatch();
@@ -19,7 +20,11 @@ const HeroSection = () => {
 			if (!trimmedQuery) return;
 
 			const response = await fetch(
-				`https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(trimmedQuery)}.json?access_token=${process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN}&fuzzyMatch=true`,
+				`https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(
+					trimmedQuery,
+				)}.json?access_token=${
+					process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN
+				}&fuzzyMatch=true`,
 			);
 			const data = await response.json();
 			if (data.features && data.features.length > 0) {
@@ -33,14 +38,15 @@ const HeroSection = () => {
 				const params = new URLSearchParams({
 					location: trimmedQuery,
 					lat: lat.toString(),
-					lng: lng.toString(),
+					lng: lng,
 				});
 				router.push(`/search?${params.toString()}`);
 			}
 		} catch (error) {
-			console.error('Error with search location: ', error);
+			console.error('error search location:', error);
 		}
 	};
+
 	return (
 		<div className='relative h-screen'>
 			<Image
@@ -50,7 +56,7 @@ const HeroSection = () => {
 				className='object-cover object-center'
 				priority
 			/>
-			<div className='absolute inset-0 bg-black bg-opacity-70'></div>
+			<div className='absolute inset-0 bg-black bg-opacity-60'></div>
 			<motion.div
 				initial={{ opacity: 0, y: 20 }}
 				animate={{ opacity: 1, y: 0 }}
@@ -59,19 +65,20 @@ const HeroSection = () => {
 			>
 				<div className='max-w-4xl mx-auto px-16 sm:px-12'>
 					<h1 className='text-5xl font-bold text-white mb-4'>
-						Start your journey to finding the perfect place to call home.
+						Start your journey to finding the perfect place to call home
 					</h1>
 					<p className='text-xl text-white mb-8'>
 						Explore our wide range of rental properties tailored to fit your
-						lifestyle and needs.
+						lifestyle and needs!
 					</p>
+
 					<div className='flex justify-center'>
 						<Input
 							type='text'
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
-							placeholder='Search by city, neighbourhood or address.'
-							className='full max-w-lg, rounded-none rounded-l-xl border-none bg-white h-12'
+							placeholder='Search by city, neighborhood or address'
+							className='w-full max-w-lg rounded-none rounded-l-xl border-none bg-white h-12'
 						/>
 						<Button
 							onClick={handleLocationSearch}

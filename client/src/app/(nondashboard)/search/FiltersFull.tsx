@@ -10,7 +10,7 @@ import {
 } from '../../../components/ui/select';
 import { Slider } from '../../../components/ui/slider';
 import { AmenityIcons, PropertyTypeIcons } from '../../../lib/constants';
-import { cleanParams, formatEnumString } from '../../../lib/utils';
+import { cleanParams, formatEnumString, cn } from '../../../lib/utils';
 import { FiltersState, initialState, setFilters } from '../../../state';
 import { useAppSelector } from '../../../state/redux';
 import { debounce } from 'lodash';
@@ -24,10 +24,7 @@ const FiltersFull = () => {
 	const router = useRouter();
 	const pathname = usePathname();
 	const filters = useAppSelector((state) => state.global.filters);
-	const [localFilters, setLocalFilters] = useState({
-		...initialState.filters,
-		...filters,
-	});
+	const [localFilters, setLocalFilters] = useState(initialState.filters);
 	const isFiltersFullOpen = useAppSelector(
 		(state) => state.global.isFiltersFullOpen,
 	);
@@ -35,6 +32,7 @@ const FiltersFull = () => {
 	const updateURL = debounce((newFilters: FiltersState) => {
 		const cleanFilters = cleanParams(newFilters);
 		const updatedSearchParams = new URLSearchParams();
+
 		Object.entries(cleanFilters).forEach(([key, value]) => {
 			updatedSearchParams.set(
 				key,
@@ -68,7 +66,11 @@ const FiltersFull = () => {
 	const handleLocationSearch = async () => {
 		try {
 			const response = await fetch(
-				`https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(localFilters.location)}.json?access_token=${process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN}&fuzzyMatch=true`,
+				`https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(
+					localFilters.location,
+				)}.json?access_token=${
+					process.env.NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN
+				}&fuzzyMatch=true`,
 			);
 			const data = await response.json();
 			if (data.features && data.features.length > 0) {
@@ -77,24 +79,11 @@ const FiltersFull = () => {
 					...prev,
 					coordinates: [lng, lat],
 				}));
-				dispatch(
-					setFilters({
-						location: localFilters.location,
-						coordinates: [lng, lat],
-					}),
-				);
 			}
 		} catch (err) {
-			console.error(`Error searching location:`, err);
+			console.error('Error search location:', err);
 		}
 	};
-
-	useEffect(() => {
-		setLocalFilters((prev) => ({
-			...prev,
-			location: filters.location,
-		}));
-	}, [filters.location]);
 
 	if (!isFiltersFullOpen) return null;
 
@@ -107,7 +96,7 @@ const FiltersFull = () => {
 					<div className='flex items-center'>
 						<Input
 							placeholder='Enter location'
-							value={localFilters.location}
+							value={filters.location}
 							onChange={(e) =>
 								setLocalFilters((prev) => ({
 									...prev,
@@ -118,7 +107,7 @@ const FiltersFull = () => {
 						/>
 						<Button
 							onClick={handleLocationSearch}
-							className='rounded-r-xl rounded-l-none border-l-npone border-black shadow-none border hover:bg-primary-700 hover:text-primary-50'
+							className='rounded-r-xl rounded-l-none border-l-none border-black shadow-none border hover:bg-primary-700 hover:text-primary-50'
 						>
 							<Search className='w-4 h-4' />
 						</Button>
@@ -132,7 +121,12 @@ const FiltersFull = () => {
 						{Object.entries(PropertyTypeIcons).map(([type, Icon]) => (
 							<div
 								key={type}
-								className={`flex flex-col items-center justify-center p-4 border rounded-xl cursor-pointer ${localFilters.propertyType === type ? 'border-black' : 'border-gray-200'}`}
+								className={cn(
+									'flex flex-col items-center justify-center p-4 border rounded-xl cursor-pointer',
+									localFilters.propertyType === type
+										? 'border-black'
+										: 'border-gray-200',
+								)}
 								onClick={() =>
 									setLocalFilters((prev) => ({
 										...prev,
@@ -158,7 +152,7 @@ const FiltersFull = () => {
 							localFilters.priceRange[0] ?? 0,
 							localFilters.priceRange[1] ?? 10000,
 						]}
-						onValueChange={(value) =>
+						onValueChange={(value: any) =>
 							setLocalFilters((prev) => ({
 								...prev,
 								priceRange: value as [number, number],
@@ -178,10 +172,7 @@ const FiltersFull = () => {
 						<Select
 							value={localFilters.beds || 'any'}
 							onValueChange={(value) =>
-								setLocalFilters((prev) => ({
-									...prev,
-									beds: value,
-								}))
+								setLocalFilters((prev) => ({ ...prev, beds: value }))
 							}
 						>
 							<SelectTrigger className='w-full rounded-xl'>
@@ -201,10 +192,7 @@ const FiltersFull = () => {
 						<Select
 							value={localFilters.baths || 'any'}
 							onValueChange={(value) =>
-								setLocalFilters((prev) => ({
-									...prev,
-									baths: value,
-								}))
+								setLocalFilters((prev) => ({ ...prev, baths: value }))
 							}
 						>
 							<SelectTrigger className='w-full rounded-xl'>
@@ -220,7 +208,7 @@ const FiltersFull = () => {
 					</div>
 				</div>
 
-				{/* Square feet */}
+				{/* Square Feet */}
 				<div>
 					<h4 className='font-bold mb-2'>Square Feet</h4>
 					<Slider
@@ -252,7 +240,12 @@ const FiltersFull = () => {
 						{Object.entries(AmenityIcons).map(([amenity, Icon]) => (
 							<div
 								key={amenity}
-								className={`flex items-center space-x-2 p-2 border rounded-lg hover:cursor-pointer ${localFilters.amenities.includes(amenity as AmenityEnum) ? 'border-black' : 'border-gray-200'}`}
+								className={cn(
+									'flex items-center space-x-2 p-2 border rounded-lg hover:cursor-pointer',
+									localFilters.amenities.includes(amenity as AmenityEnum)
+										? 'border-black'
+										: 'border-gray-200',
+								)}
 								onClick={() => handleAmenityChange(amenity as AmenityEnum)}
 							>
 								<Icon className='w-5 h-5 hover:cursor-pointer' />
@@ -264,7 +257,7 @@ const FiltersFull = () => {
 					</div>
 				</div>
 
-				{/* Available from */}
+				{/* Available From */}
 				<div>
 					<h4 className='font-bold mb-2'>Available From</h4>
 					<Input
