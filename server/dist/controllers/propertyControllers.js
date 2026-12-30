@@ -10,9 +10,7 @@ const client_s3_1 = require("@aws-sdk/client-s3");
 const lib_storage_1 = require("@aws-sdk/lib-storage");
 const axios_1 = __importDefault(require("axios"));
 const prisma = new client_1.PrismaClient();
-const s3Client = new client_s3_1.S3Client({
-    region: process.env.AWS_REGION,
-});
+const s3Client = new client_s3_1.S3Client({ region: 'us-east-2' });
 const getProperties = async (req, res) => {
     try {
         const { favoriteIds, priceMin, priceMax, beds, baths, propertyType, squareFeetMin, squareFeetMax, amenities, availableFrom, latitude, longitude, } = req.query;
@@ -148,6 +146,10 @@ const createProperty = async (req, res) => {
                 client: s3Client,
                 params: uploadParams,
             }).done();
+            // const uploadResult = await s3Client.send(
+            // 	new PutObjectCommand(uploadParams),
+            // );
+            console.log('uploadResult - ', uploadResult);
             return uploadResult.Location;
         }));
         const geocodingUrl = `https://nominatim.openstreetmap.org/search?${new URLSearchParams({
